@@ -21,17 +21,35 @@ const Home = () => {
   
   return (
     <div className='h-screen w-full flex  overflow-hidden bg-[#0f172a]'>
-          <div className='  w-[100px] sm:w-[280px] md:w-[320px] flex-shrink-0bg-gray-700'>
-              {/* sidebar */}
+      {/* sidebar */}
+          <div className={`
+          ${selectedUser ? "hidden" : "block"}
+          md:block
+        
+             md:w-[320px]
+              lg:w-[360px]
+         h-full
+         w-full
+         flex-shrink-0
+        `}>
+              
         <SideBar setChatUserId={setChatUserId}
           setSelectedUser={setSelectedUser}
            onlineUsers={onlineUsers}
         />
               
       </div>
-      <div className='flex-1 min-w-0'><MessageContainer chatUserId={chatUserId}
+      {/* chat */}
+      <div className={`
+          ${selectedUser ? "block w-full" : "hidden"}
+          md:flex
+          flex-1
+          h-full
+          min-w-0
+        `}><MessageContainer chatUserId={chatUserId}
         selectedUser={selectedUser}
-         onlineUsers={onlineUsers}
+          onlineUsers={onlineUsers}
+          setSelectedUser={setSelectedUser}
       /></div>
     </div>
   );

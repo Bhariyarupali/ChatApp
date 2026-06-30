@@ -1,13 +1,14 @@
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Loader, MessageCircleMore, Send, Check, CheckCheck } from 'lucide-react';
+import { Loader, MessageCircleMore, Send, Check, CheckCheck ,ArrowLeft} from 'lucide-react';
 import { useSelector } from 'react-redux';
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import { socket } from "../../socket";
 
 const MessageContainer = ({ chatUserId, selectedUser,
-  onlineUsers
+  onlineUsers,
+  setSelectedUser,
  }) => {
 
   const { token } = useSelector((state) => state.auth);
@@ -183,7 +184,7 @@ const MessageContainer = ({ chatUserId, selectedUser,
   // ================= EMPTY STATES =================
   if (!token) {
     return (
-      <div className='h-full flex items-center justify-center'>
+      <div className='h-full  flex items-center justify-center'>
         Please login to see messages
       </div>
     );
@@ -191,7 +192,7 @@ const MessageContainer = ({ chatUserId, selectedUser,
 
   if (!chatUserId) {
     return (
-      <div className='h-full w-full flex flex-col items-center justify-center '>
+      <div className='h-full w-full flex flex-col items-center  justify-center '>
         <MessageCircleMore className='w-10 h-10' />
         <p>Start chating....</p>
       </div>
@@ -202,14 +203,19 @@ const MessageContainer = ({ chatUserId, selectedUser,
     selectedUser?._id &&
     onlineUsers?.includes(selectedUser._id);
   return (
-    <div className='flex flex-col h-full'>
+    <div className='flex flex-col h-full w-full'>
 
-      {/* chat header (SAME UI) */}
+      {/* chat header*/}
       <div className="h-16
-      md:h-20 px-3 md:px-6  border-b border-slate-700/50 bg-slate-900/60 px-6 flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
+      md:h-20 px-3 md:px-6  border-b border-slate-700/50 bg-slate-900/60  flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
 
         <div className="flex items-center gap-3">
-
+           <button
+  onClick={() => setSelectedUser(null)}
+  className="md:hidden text-white"
+>
+  <ArrowLeft size={22} />
+</button>
           <img
             src={selectedUser?.profilePicture}
             alt=""
@@ -232,7 +238,7 @@ const MessageContainer = ({ chatUserId, selectedUser,
 
       </div>
 
-      {/* Messages Area (SAME UI) */}
+      {/* Messages */}
       <div className='flex-1 h-full overflow-y-auto px-3 py-3 md:px-6 md:py-4 bg-[#0f172a] bg-[radial-gradient(circle_at_center,_rgba(59,130,246,0.08),_transparent_70%)]'>
 
         {loading ? (
@@ -314,7 +320,7 @@ lg:max-w-lg
 
       </div>
 
-      {/* INPUT (SAME UI) */}
+      {/* INPUT  */}
       <div className="p-2 md:p-4  bg-[#111827] border-t border-slate-700">
         <div className="flex items-center gap-3 bg-slate-800 rounded-full px-3 py-2">
 

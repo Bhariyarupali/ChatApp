@@ -42,6 +42,8 @@ const Login = () => {
       formData
     );
 
+    
+
     if (!response?.data?.success) {
       throw new Error("Error occur during login");
     }
@@ -57,6 +59,11 @@ const Login = () => {
     toast.success(response.data.message);
 
   } catch (error) {
+
+     console.log("FULL ERROR:", error);
+  console.log("ERROR MESSAGE:", error.message);
+  console.log("ERROR RESPONSE:", error.response);
+  console.log("ERROR REQUEST:", error.request);
     toast.error(
       error?.response?.data?.message || "Server not reachable"
     );

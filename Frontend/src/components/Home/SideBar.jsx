@@ -83,7 +83,8 @@ console.log("FINAL TOKEN:", finalToken);
 
   };
   return (
-    <div className='h-full flex flex-col bg-[#111827] text-white  border-r border-slate-700'>
+    <div className='w-full 
+     h-full  flex flex-col bg-[#111827] text-white  border-r border-slate-700'>
       {/* all users */}
       <div className='overflow-y-auto flex-1 px-3 py-2  shadow-md'>
 
@@ -102,7 +103,7 @@ console.log("FINAL TOKEN:", finalToken);
   />
             <input type="text"
               value={value}
-              placeholder=' Search and start a new chat ' onChange={searchHandler}
+              placeholder=' Search users ' onChange={searchHandler}
             className= "outline-none  w-full 
              bg-[#1e293b]
             rounded-2xl py-2

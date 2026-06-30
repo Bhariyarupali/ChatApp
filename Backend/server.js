@@ -6,7 +6,7 @@ const dbConnect = require("./src/config/dbConnection");
 const app = require("./src/app");
 const { initSocket } = require("./src/socket/socket");
 
-console.log("CLIENT_URL =", process.env.CLIENT_URL);
+
 const PORT = process.env.PORT || 4000;
 
 // create http server
