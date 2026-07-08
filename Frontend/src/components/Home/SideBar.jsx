@@ -41,7 +41,7 @@ console.log("FINAL TOKEN:", finalToken);
     setLoading(true);
 
     const response = await axios.get(
-      `${import.meta.env.VITE_BACKEND_URL}/api/v1/getAllUsers`,
+      `${import.meta.env.VITE_API_URL}/api/v1/getAllUsers`,
       {
         headers: {
           Authorization: `Bearer ${finalToken}`,

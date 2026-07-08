@@ -33,12 +33,12 @@ const Login = () => {
   e.preventDefault();
 
   const toastId = toast.loading("login...");
-
+console.log("API URL =", import.meta.env.VITE_API_URL);
   try {
     setLoading(true);
 
     const response = await axios.post(
-      `${import.meta.env.VITE_BACKEND_URL}/api/v1/login`,
+      `${import.meta.env.VITE_API_URL}/api/v1/login`,
       formData
     );
 

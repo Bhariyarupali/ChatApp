@@ -29,7 +29,7 @@ const MessageContainer = ({ chatUserId, selectedUser,
       setLoading(true);
 
       const response = await axios.get(
-        `${import.meta.env.VITE_BACKEND_URL}/api/v1/get-all-messages/${chatUserId}`,
+        `${import.meta.env.VITE_API_URL}/api/v1/get-all-messages/${chatUserId}`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -126,7 +126,7 @@ const MessageContainer = ({ chatUserId, selectedUser,
       setSending(true);
 
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/v1/send-message`,
+        `${import.meta.env.VITE_API_URL}/api/v1/send-message`,
         {
           receiverId: chatUserId,
           message,
@@ -159,7 +159,7 @@ const MessageContainer = ({ chatUserId, selectedUser,
   const markAsSeen = async () => {
     try {
       await axios.put(
-        `${import.meta.env.VITE_BACKEND_URL}/api/v1/seen/${chatUserId}`,
+        `${import.meta.env.VITE_API_URL}/api/v1/seen/${chatUserId}`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` }

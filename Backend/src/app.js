@@ -11,7 +11,6 @@ console.log("CLIENT_URL =", process.env.CLIENT_URL);
 app.use(cors({
   origin: process.env.CLIENT_URL,
 
-  origin: process.env.CLIENT_URL2,
 
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],

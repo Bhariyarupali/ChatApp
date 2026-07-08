@@ -7,7 +7,6 @@ const initSocket = (server) => {
   io = new Server(server, {
     cors: {
       origin: process.env.CLIENT_URL,
-      origin:process.env.CLIENT_URL2,
       methods: ["GET", "POST","PUT","DELETE"],
       credentials: true,
     },

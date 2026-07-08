@@ -1,10 +1,11 @@
 import { io } from "socket.io-client";
 
 export const socket = io(
-  import.meta.env.VITE_BACKEND_URL,
+  import.meta.env.VITE_API_URL,
   {
     withCredentials: true,
     //  autoConnect: true,
   }
 );
-console.log(import.meta.env.VITE_BACKEND_URL);
+console.log(import.meta.env.VITE_API_URL);
+console.log("Socket URL =", import.meta.env.VITE_API_URL);

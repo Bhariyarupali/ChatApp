@@ -44,7 +44,7 @@ const SignUp = () => {
         const toastId = toast.loading("Creating account..... ")
         try {
             setLoading(true);
-            const response = await axios.post( `${import.meta.env.VITE_BACKEND_URL}/api/v1/signup`,
+            const response = await axios.post( `${import.meta.env.VITE_API_URL}/api/v1/signup`,
   formData)
 
             if (!response.data.success) {
