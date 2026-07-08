@@ -1,137 +1,106 @@
 const Conversation = require("../models/conversation.model");
 const Message = require("../models/message.model");
 const User = require("../models/user.model");
-const { getIO,getReceiverSocketId } = require("../socket/socket");
+const { getIO, getReceiverSocketId } = require("../socket/socket");
 
-//create message
+// Create Message
 exports.createNewMessage = async (req, res) => {
     try {
-        //fetch data
         const { receiverId, message } = req.body;
-         const senderId = req.user.userId;
+        const senderId = req.user.userId;
 
-        //validation
         if (!receiverId || !message?.trim() || !senderId) {
             return res.status(400).json({
                 success: false,
-                message:"Something went wrong during fetching data "
-            })
-        }
-
-        //find conversation
-        let conversation = await Conversation.findOne({
-            members: { $all: [senderId, receiverId] }
-        });
-        if (!conversation) {
-
-            //create conversation
-            conversation = await Conversation.create({
-                members:[senderId,receiverId]
-            })
-        }
-        const newMessage = new Message({
-            senderId: senderId,
-            receiverId: receiverId,
-            message: message,
-            status: "sent"
-        });
-
-        if (newMessage) {
-            conversation.messages.push(newMessage._id);
-        }
-      await Promise.all([conversation.save(), newMessage.save()]);
-      
-
-        //implement socket io
-       const receiverSocketId =
-  getReceiverSocketId(receiverId);
-
-if (receiverSocketId) {
-  getIO()
-    .to(receiverSocketId)
-    .emit("newMessage", newMessage);
-}
-        //return response
-        return res.status(200).json({
-            success: true,
-            message: "Message send successfully",
-            newMessage: newMessage,
-            
-        })
-    }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            success: false,
-            message:"Internal Server error"
-        })
-    }
-}
-
-//get all messages between both users
-exports.getAllMessages = async (req, res) => {
-    try {
-        //fetch data 
-        const currentUserId = req.user.userId;
-        const chatUserId = req.params.chatUserId;
-
-        //validation
-        if (!chatUserId || !currentUserId) {
-            return res.status(400).json({
-                success: false,
-                message: "Something went wrong during fetching userId's"
-            })
-        }
-        const chatUserDetails = await User.findById(chatUserId);
-
-        if (!chatUserDetails) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found",
+                message: "Required fields are missing."
             });
         }
 
-    
-    await Message.updateMany(
-  {
-    senderId: chatUserId,
-    receiverId: currentUserId,
-    status: "sent"
-  },
-  {
-    status: "delivered"
-  }
-);
-        
-const senderSocketId = getReceiverSocketId(chatUserId);
+        let conversation = await Conversation.findOne({
+            members: { $all: [senderId, receiverId] }
+        });
 
-if (senderSocketId) {
-  getIO()
-    .to(senderSocketId)
-    .emit("messageDelivered");
-}
+        if (!conversation) {
+            conversation = await Conversation.create({
+                members: [senderId, receiverId]
+            });
+        }
+
+        // Check if receiver is online to set initial status
+        const receiverSocketId = getReceiverSocketId(receiverId);
+        const initialStatus = receiverSocketId ? "delivered" : "sent";
+
+        const newMessage = new Message({
+            senderId,
+            receiverId,
+            message: message.trim(),
+            status: initialStatus
+        });
+
+        conversation.messages.push(newMessage._id);
+        await Promise.all([conversation.save(), newMessage.save()]);
+
+        if (receiverSocketId) {
+            // Send to receiver
+            getIO().to(receiverSocketId).emit("newMessage", newMessage);
+            
+            // Inform sender instantly that it's delivered
+            getIO().to(getReceiverSocketId(senderId)).emit("messageDelivered", {
+                receiverId: receiverId
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Message sent successfully",
+            newMessage
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server error"
+        });
+    }
+};
+
+// Get All Messages
+exports.getAllMessages = async (req, res) => {
+    try {
+        const currentUserId = req.user.userId;
+        const chatUserId = req.params.chatUserId;
+
+        if (!chatUserId || !currentUserId) {
+            return res.status(400).json({
+                success: false,
+                message: "User context missing."
+            });
+        }
+
+        // Update unread incoming messages to delivered
+        await Message.updateMany(
+            { senderId: chatUserId, receiverId: currentUserId, status: "sent" },
+            { status: "delivered" }
+        );
+        
+        const senderSocketId = getReceiverSocketId(chatUserId);
+        if (senderSocketId) {
+            getIO().to(senderSocketId).emit("messageDelivered", {
+                receiverId: currentUserId 
+            });
+        }
 
         const allMessages = await Conversation.findOne({
             members: { $all: [currentUserId, chatUserId] }
-        }).populate("messages").populate("members").exec();
-        if (!allMessages) {
-  return res.status(200).json({
-    success: true,
-    message: "No messages found",
-    allMessages: []
-  });
-}
+        }).populate("messages").exec();
 
-        
-          
-        //return response
         return res.status(200).json({
             success: true,
             message: "Successfully fetched all messages",
-            allMessages: allMessages? allMessages?.messages?.length>0? allMessages.messages :[]:[]
-        })
+            allMessages: allMessages ? allMessages.messages : []
+        });
     } catch (error) {
-         console.log(error);
+        console.error(error);
         return res.status(500).json({
             success: false,
             message: "Internal Server error",
@@ -139,40 +108,29 @@ if (senderSocketId) {
     }
 };
 
+// Mark Messages Seen
 exports.markMessagesSeen = async (req, res) => {
   try {
     const currentUserId = req.user.userId;
     const chatUserId = req.params.chatUserId;
 
     await Message.updateMany(
-      {
-        senderId: chatUserId,
-        receiverId: currentUserId,
-        status: "delivered"
-      },
-      {
-        status: "seen"
-      }
+      { senderId: chatUserId, receiverId: currentUserId, status: { $ne: "seen" } },
+      { status: "seen" }
     );
 
     const senderSocketId = getReceiverSocketId(chatUserId);
-
-    
     if (senderSocketId) {
-  
-  getIO()
-    .to(senderSocketId)
-    .emit("messageSeen");
-}
+      getIO().to(senderSocketId).emit("messageSeen", {
+        seenBy: currentUserId
+      });
+    }
     
     return res.status(200).json({
       success: true,
       message: "Messages marked as seen"
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false
-    });
+    return res.status(500).json({ success: false });
   }
 };
-

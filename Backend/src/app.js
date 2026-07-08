@@ -7,16 +7,34 @@ const messageRoute = require("./routes/messageRoute");
 const app = express();
 
 // middlewares
-console.log("CLIENT_URL =", process.env.CLIENT_URL);
+// console.log("CLIENT_URL =", process.env.CLIENT_URL);
+
+//   origin:"http://localhost:5174",
+//   origin: process.env.CLIENT_URL,
+
+
+//   methods: ["GET", "POST", "PUT", "DELETE"],
+//   allowedHeaders: ["Content-Type", "Authorization"],
+//   credentials: true
+// }));
+
+// app.use(cors({
+//   origin: [
+//      process.env.CLIENT_URL1,
+//     // process.env.CLIENT_URL,
+//   ],
+//   methods: ["GET", "POST", "PUT", "DELETE"],
+//   allowedHeaders: ["Content-Type", "Authorization"],
+//   credentials: true,
+// }));
 app.use(cors({
-  origin: process.env.CLIENT_URL,
-
-
+  origin: 
+    "http://localhost:5174",
+  
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true
+  credentials: true,
 }));
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
